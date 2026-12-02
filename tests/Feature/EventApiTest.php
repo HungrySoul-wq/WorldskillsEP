@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 
-class ExampleTest extends TestCase
+class EventApiTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -1,37 +1,76 @@
 <?php
 
-use App\Http\Controllers\Organizer\OrganizerPortalController;
+use App\Http\Controllers\Organizer\OrganizerAuthController;
+use App\Http\Controllers\Organizer\EventController;
+use App\Http\Controllers\Organizer\TicketController;
+use App\Http\Controllers\Organizer\SessionController;
+use App\Http\Controllers\Organizer\ChannelController;
+use App\Http\Controllers\Organizer\RoomController;
+use App\Http\Controllers\Organizer\RoomCapacityReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('organizer.login');
 });
 
-Route::get('/login', [OrganizerPortalController::class, 'showLogin'])->name('organizer.login');
-Route::post('/login', [OrganizerPortalController::class, 'login'])->name('organizer.login.submit');
-Route::post('/logout', [OrganizerPortalController::class, 'logout'])->name('organizer.logout');
+Route::get('/login', [OrganizerAuthController::class, 'showLogin'])
+    ->name('organizer.login');
+
+Route::post('/login', [OrganizerAuthController::class, 'login'])
+    ->name('organizer.login.submit');
+
+Route::post('/logout', [OrganizerAuthController::class, 'logout'])
+    ->name('organizer.logout');
 
 Route::middleware('auth:organizer')->group(function () {
-    Route::get('/events', [OrganizerPortalController::class, 'eventsIndex'])->name('organizer.events.index');
-    Route::get('/events/create', [OrganizerPortalController::class, 'createEvent'])->name('organizer.events.create');
-    Route::post('/events', [OrganizerPortalController::class, 'storeEvent'])->name('organizer.events.store');
-    Route::get('/events/{event}', [OrganizerPortalController::class, 'showEvent'])->name('organizer.events.show');
-    Route::get('/events/{event}/edit', [OrganizerPortalController::class, 'editEvent'])->name('organizer.events.edit');
-    Route::put('/events/{event}', [OrganizerPortalController::class, 'updateEvent'])->name('organizer.events.update');
+    Route::get('/events', [EventController::class, 'index'])
+        ->name('organizer.events.index');
 
-    Route::get('/events/{event}/tickets/create', [OrganizerPortalController::class, 'createTicket'])->name('organizer.tickets.create');
-    Route::post('/events/{event}/tickets', [OrganizerPortalController::class, 'storeTicket'])->name('organizer.tickets.store');
+    Route::get('/events/create', [EventController::class, 'create'])
+        ->name('organizer.events.create');
 
-    Route::get('/events/{event}/sessions/create', [OrganizerPortalController::class, 'createSession'])->name('organizer.sessions.create');
-    Route::post('/events/{event}/sessions', [OrganizerPortalController::class, 'storeSession'])->name('organizer.sessions.store');
-    Route::get('/events/{event}/sessions/{session}/edit', [OrganizerPortalController::class, 'editSession'])->name('organizer.sessions.edit');
-    Route::put('/events/{event}/sessions/{session}', [OrganizerPortalController::class, 'updateSession'])->name('organizer.sessions.update');
+    Route::post('/events', [EventController::class, 'store'])
+        ->name('organizer.events.store');
 
-    Route::get('/events/{event}/channels/create', [OrganizerPortalController::class, 'createChannel'])->name('organizer.channels.create');
-    Route::post('/events/{event}/channels', [OrganizerPortalController::class, 'storeChannel'])->name('organizer.channels.store');
+    Route::get('/events/{event}', [EventController::class, 'show'])
+        ->name('organizer.events.show');
 
-    Route::get('/events/{event}/rooms/create', [OrganizerPortalController::class, 'createRoom'])->name('organizer.rooms.create');
-    Route::post('/events/{event}/rooms', [OrganizerPortalController::class, 'storeRoom'])->name('organizer.rooms.store');
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])
+        ->name('organizer.events.edit');
 
-    Route::get('/events/{event}/reports/room-capacity', [OrganizerPortalController::class, 'roomCapacity'])->name('organizer.reports.room-capacity');
+    Route::put('/events/{event}', [EventController::class, 'update'])
+        ->name('organizer.events.update');
+
+    Route::get('/events/{event}/tickets/create', [TicketController::class, 'create'])
+        ->name('organizer.tickets.create');
+
+    Route::post('/events/{event}/tickets', [TicketController::class, 'store'])
+        ->name('organizer.tickets.store');
+
+    Route::get('/events/{event}/sessions/create', [SessionController::class, 'create'])
+        ->name('organizer.sessions.create');
+
+    Route::post('/events/{event}/sessions', [SessionController::class, 'store'])
+        ->name('organizer.sessions.store');
+
+    Route::get('/events/{event}/sessions/{session}/edit', [SessionController::class, 'edit'])
+        ->name('organizer.sessions.edit');
+
+    Route::put('/events/{event}/sessions/{session}', [SessionController::class, 'update'])
+        ->name('organizer.sessions.update');
+
+    Route::get('/events/{event}/channels/create', [ChannelController::class, 'create'])
+        ->name('organizer.channels.create');
+
+    Route::post('/events/{event}/channels', [ChannelController::class, 'store'])
+        ->name('organizer.channels.store');
+
+    Route::get('/events/{event}/rooms/create', [RoomController::class, 'create'])
+        ->name('organizer.rooms.create');
+
+    Route::post('/events/{event}/rooms', [RoomController::class, 'store'])
+        ->name('organizer.rooms.store');
+
+    Route::get('/events/{event}/reports/room-capacity', [RoomCapacityReportController::class, 'show'])
+        ->name('organizer.reports.room-capacity');
 });
