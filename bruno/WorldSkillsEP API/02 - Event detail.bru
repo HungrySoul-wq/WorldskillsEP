@@ -1,0 +1,19 @@
+meta {
+  name: Event detail
+  type: http
+  seq: 2
+}
+
+get {{baseUrl}}/api/v1/organizers/{{organizer_slug}}/events/{{event_slug}}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("returns event structure", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property("channels");
+    expect(res.body).to.have.property("tickets");
+  });
+}

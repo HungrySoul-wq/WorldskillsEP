@@ -1,0 +1,18 @@
+meta {
+  name: Invalid token registrations
+  type: http
+  seq: 8
+}
+
+get {{baseUrl}}/api/v1/registrations?token=invalid-token
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("invalid token returns 401", function() {
+    expect(res.status).to.equal(401);
+    expect(res.body.message).to.equal("User not logged in");
+  });
+}
