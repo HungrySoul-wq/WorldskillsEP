@@ -1,15 +1,26 @@
 <?php
 
-use App\Http\Controllers\Api\V1\AttendeeApiController;
+use App\Http\Controllers\Api\V1\AttendeeAuthController;
+use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\OrganizerEventController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    Route::get('/events', [AttendeeApiController::class, 'events']);
-    Route::get('/organizers/{organizerSlug}/events/{eventSlug}', [AttendeeApiController::class, 'eventDetail']);
+    Route::get('/events', [EventController::class, 'index']);
 
-    Route::post('/login', [AttendeeApiController::class, 'login']);
-    Route::post('/logout', [AttendeeApiController::class, 'logout']);
+    Route::get(
+        '/organizers/{organizerSlug}/events/{eventSlug}',
+        [OrganizerEventController::class, 'show']
+    );
 
-    Route::post('/organizers/{organizer-slug}/events/{event-slug}/registration', [AttendeeApiController::class, 'register']);
-    Route::get('/registrations', [AttendeeApiController::class, 'registrations']);
+    Route::post('/login', [AttendeeAuthController::class, 'login']);
+    Route::post('/logout', [AttendeeAuthController::class, 'logout']);
+
+    Route::post(
+        '/organizers/{organizerSlug}/events/{eventSlug}/registration',
+        [RegistrationController::class, 'store']
+    );
+
+    Route::get('/registrations', [RegistrationController::class, 'index']);
 });
