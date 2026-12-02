@@ -10,91 +10,56 @@ class DemoOrganizersSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
-            $organizerOne = $this->createOrganizer(
+            $organizerOne = $this->organizer(
                 'WorldSkills Demo',
                 'worldskills-demo',
                 'demo1@worldskills.org',
                 'demopass1'
             );
 
-            $organizerTwo = $this->createOrganizer(
+            $organizerTwo = $this->organizer(
                 'WorldSkills Partner',
                 'worldskills-partner',
                 'demo2@worldskills.org',
                 'demopass2'
             );
 
-            $eventOne = $this->createEvent(
+            $eventOne = $this->event(
                 $organizerOne,
                 'Postman API Test',
                 'postman-api-test',
                 '2027-12-02'
             );
 
-            $eventTwo = $this->createEvent(
+            $eventTwo = $this->event(
                 $organizerTwo,
                 'Partner Demo Event',
                 'partner-demo-event',
                 '2027-12-10'
             );
 
-            $ticketOne = $this->createTicket(
-                $eventOne,
-                'Standard ticket',
-                100.00,
-                null
-            );
-
-            $this->createTicket(
+            $this->ticket($eventOne, 'Standard ticket', 100.00, null);
+            $this->ticket(
                 $eventOne,
                 'Sold out ticket',
                 50.00,
-                json_encode([
-                    'type' => 'amount',
-                    'amount' => 0,
-                ])
+                json_encode(['type' => 'amount', 'amount' => 0])
             );
-
-            $this->createTicket(
+            $this->ticket(
                 $eventOne,
                 'Expired ticket',
                 75.00,
-                json_encode([
-                    'type' => 'date',
-                    'date' => '2020-01-01',
-                ])
+                json_encode(['type' => 'date', 'date' => '2020-01-01'])
             );
+            $this->ticket($eventTwo, 'Partner standard ticket', 120.00, null);
 
-            $this->createTicket(
-                $eventTwo,
-                'Partner standard ticket',
-                120.00,
-                null
-            );
+            $channelOne = $this->channel($eventOne, 'Main channel');
+            $channelTwo = $this->channel($eventTwo, 'Partner channel');
 
-            $channelOne = $this->createChannel(
-                $eventOne,
-                'Main channel'
-            );
+            $roomOne = $this->room($channelOne, 'Main room', 100);
+            $roomTwo = $this->room($channelTwo, 'Partner room', 50);
 
-            $channelTwo = $this->createChannel(
-                $eventTwo,
-                'Partner channel'
-            );
-
-            $roomOne = $this->createRoom(
-                $channelOne,
-                'Main room',
-                100
-            );
-
-            $roomTwo = $this->createRoom(
-                $channelTwo,
-                'Partner room',
-                50
-            );
-
-            $sessionOne = $this->createSession(
+            $this->session(
                 $roomOne,
                 'API Testing Workshop',
                 'Practical workshop for testing the WorldSkills API.',
@@ -105,7 +70,7 @@ class DemoOrganizersSeeder extends Seeder
                 0
             );
 
-            $this->createSession(
+            $this->session(
                 $roomTwo,
                 'Partner Talk',
                 'Demonstration session for the partner event.',
@@ -116,94 +81,86 @@ class DemoOrganizersSeeder extends Seeder
                 0
             );
 
-            DB::table('attendees')->insert([
-                [
-                    'firstname' => 'Postman',
-                    'lastname' => 'Tester',
-                    'username' => 'postman-tester',
-                    'email' => 'postman-tester@example.test',
-                    'registration_code' => 'P26012',
-                    'login_token' => null,
-                ],
-                [
-                    'firstname' => 'Invalid',
-                    'lastname' => 'Login',
-                    'username' => 'invalid-login',
-                    'email' => 'invalid-login@example.test',
-                    'registration_code' => 'X26012',
-                    'login_token' => null,
-                ],
-            ]);
+            $this->attendee(
+                'postman-tester',
+                'Postman',
+                'Tester',
+                'postman-tester@example.test',
+                'P26012'
+            );
 
-            // Keep the ticket and session IDs available in the database.
-            // Postman can obtain them from the event details response.
-            unset($ticketOne, $sessionOne);
+            $this->attendee(
+                'invalid-login',
+                'Invalid',
+                'Login',
+                'invalid-login@example.test',
+                'X26012'
+            );
         });
     }
 
-    private function createOrganizer(
-        string $name,
-        string $slug,
-        string $email,
-        string $password
-    ): int {
-        return DB::table('organizers')->insertGetId([
-            'name' => $name,
-            'slug' => $slug,
-            'email' => $email,
-            'password_hash' => md5($password),
-        ]);
-    }
-
-    private function createEvent(
-        int $organizerId,
-        string $name,
-        string $slug,
-        string $date
-    ): int {
-        return DB::table('events')->insertGetId([
-            'organizer_id' => $organizerId,
-            'name' => $name,
-            'slug' => $slug,
-            'date' => $date,
-        ]);
-    }
-
-    private function createTicket(
-        int $eventId,
-        string $name,
-        float $cost,
-        ?string $validity
-    ): int {
-        return DB::table('event_tickets')->insertGetId([
-            'event_id' => $eventId,
-            'name' => $name,
-            'cost' => $cost,
-            'special_validity' => $validity,
-        ]);
-    }
-
-    private function createChannel(int $eventId, string $name): int
+    private function organizer(string $name, string $slug, string $email, string $password): int
     {
-        return DB::table('channels')->insertGetId([
-            'event_id' => $eventId,
-            'name' => $name,
-        ]);
+        DB::table('organizers')->updateOrInsert(
+            ['slug' => $slug],
+            [
+                'name' => $name,
+                'email' => $email,
+                'password_hash' => md5($password),
+            ]
+        );
+
+        return (int) DB::table('organizers')->where('slug', $slug)->value('id');
     }
 
-    private function createRoom(
-        int $channelId,
-        string $name,
-        int $capacity
-    ): int {
-        return DB::table('rooms')->insertGetId([
-            'channel_id' => $channelId,
-            'name' => $name,
-            'capacity' => $capacity,
-        ]);
+    private function event(int $organizerId, string $name, string $slug, string $date): int
+    {
+        DB::table('events')->updateOrInsert(
+            ['organizer_id' => $organizerId, 'slug' => $slug],
+            ['name' => $name, 'date' => $date]
+        );
+
+        return (int) DB::table('events')
+            ->where('organizer_id', $organizerId)
+            ->where('slug', $slug)
+            ->value('id');
     }
 
-    private function createSession(
+    private function ticket(int $eventId, string $name, float $cost, ?string $validity): void
+    {
+        DB::table('event_tickets')->updateOrInsert(
+            ['event_id' => $eventId, 'name' => $name],
+            ['cost' => $cost, 'special_validity' => $validity]
+        );
+    }
+
+    private function channel(int $eventId, string $name): int
+    {
+        DB::table('channels')->updateOrInsert(
+            ['event_id' => $eventId, 'name' => $name],
+            []
+        );
+
+        return (int) DB::table('channels')
+            ->where('event_id', $eventId)
+            ->where('name', $name)
+            ->value('id');
+    }
+
+    private function room(int $channelId, string $name, int $capacity): int
+    {
+        DB::table('rooms')->updateOrInsert(
+            ['channel_id' => $channelId, 'name' => $name],
+            ['capacity' => $capacity]
+        );
+
+        return (int) DB::table('rooms')
+            ->where('channel_id', $channelId)
+            ->where('name', $name)
+            ->value('id');
+    }
+
+    private function session(
         int $roomId,
         string $title,
         string $description,
@@ -212,16 +169,35 @@ class DemoOrganizersSeeder extends Seeder
         string $end,
         string $type,
         float $cost
-    ): int {
-        return DB::table('sessions')->insertGetId([
-            'room_id' => $roomId,
-            'title' => $title,
-            'description' => $description,
-            'speaker' => $speaker,
-            'start' => $start,
-            'end' => $end,
-            'type' => $type,
-            'cost' => $cost,
-        ]);
+    ): void {
+        DB::table('sessions')->updateOrInsert(
+            ['room_id' => $roomId, 'title' => $title],
+            [
+                'description' => $description,
+                'speaker' => $speaker,
+                'start' => $start,
+                'end' => $end,
+                'type' => $type,
+                'cost' => $cost,
+            ]
+        );
+    }
+
+    private function attendee(
+        string $username,
+        string $firstname,
+        string $lastname,
+        string $email,
+        string $registrationCode
+    ): void {
+        DB::table('attendees')->updateOrInsert(
+            ['username' => $username],
+            [
+                'firstname' => $firstname,
+                'lastname' => $lastname,
+                'email' => $email,
+                'registration_code' => $registrationCode,
+            ]
+        );
     }
 }
